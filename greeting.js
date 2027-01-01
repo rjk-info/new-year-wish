@@ -17,6 +17,8 @@ const unwrapButton = byId("unwrap");
 const stage = byId("illustration");
 const blow = byId("blow");
 const seeCards = byId("see-cards");
+const cakeMessage = byId("cake-message");
+const initialCakeMessage = cakeMessage.textContent;
 
 const audio = {
   gift: new Audio("audio/gift-open.wav"),
@@ -178,7 +180,7 @@ function dance() {
   if (party.dataset.sequence) return;
   clearTimeout(danceTimer);
   teddy.classList.add("is-dancing");
-  byId("teddy-caption").textContent = "Happy Birthday! ♥";
+  byId("teddy-caption").textContent = "Happy Birthday, Sakshi! ♥";
   scatter(teddy, "heart", { y: .43 });
   danceTimer = setTimeout(() => {
     teddy.classList.remove("is-dancing");
@@ -243,7 +245,7 @@ function reset() {
   particles = [];
   byId("cake-display").classList.remove("candles-out");
   byId("cake-display").setAttribute("aria-label", "Pink birthday cake with three lit candles");
-  byId("cake-message").textContent = "Close your eyes, think of something lovely, and blow out the candles.";
+  cakeMessage.textContent = initialCakeMessage;
   blow.hidden = false;
   seeCards.hidden = true;
   document.querySelectorAll(".envelope").forEach(envelope => envelope.classList.remove("is-opened"));
@@ -266,7 +268,7 @@ teddy.addEventListener("click", dance);
 blow.addEventListener("click", () => {
   byId("cake-display").classList.add("candles-out");
   byId("cake-display").setAttribute("aria-label", "Pink birthday cake with the candles blown out");
-  byId("cake-message").textContent = "Wish made! Three little birthday notes are waiting for you.";
+  cakeMessage.textContent = "Wish made, Sakshi! Your birthday notes are waiting.";
   blow.hidden = true;
   seeCards.hidden = false;
   seeCards.focus({ preventScroll: true });
