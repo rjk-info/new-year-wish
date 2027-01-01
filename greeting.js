@@ -49,7 +49,7 @@ const wishes = {
 };
 
 let scene = "welcome";
-let soundOn = false;
+let soundOn = true;
 let danceTimer;
 let activeEnvelope;
 
@@ -240,6 +240,7 @@ function reset() {
 
 function openCard() {
   if (scene !== "welcome" || party.dataset.sequence) return;
+  playSound(audio.birthday);
   scatter(coverEnvelope, "spark", { y: .58, delay: 160 });
   sequence("open", 1050, () => show("gift"));
 }
