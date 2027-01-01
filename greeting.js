@@ -9,6 +9,11 @@ const actionGroups = document.querySelectorAll("[data-actions]");
 const progress = [...document.querySelectorAll(".progress li")];
 const teddy = byId("teddy");
 const note = byId("note");
+const secretEnvelope = byId("secret-envelope");
+const envelopes = [...document.querySelectorAll(".envelope")];
+const standardEnvelopes = envelopes.filter(envelope => envelope !== secretEnvelope);
+const cardsMessage = byId("cards-message");
+const initialCardsMessage = cardsMessage.textContent;
 const soundButton = byId("sound");
 const start = byId("start");
 const coverEnvelope = byId("cover-envelope");
@@ -53,6 +58,12 @@ const wishes = {
     symbol: "♥",
     title: "A bear hug",
     message: "Here’s a big, soft Teddy hug for today, and an extra one to save for whenever you need it.",
+  },
+  secret: {
+    color: "golden",
+    symbol: "✦",
+    title: "One last note",
+    message: "Sakshi, I made this little card to give you one more reason to smile today. I hope the year ahead brings you more moments that make you think, ‘I wish I could save this one.’",
   },
 };
 
@@ -248,7 +259,9 @@ function reset() {
   cakeMessage.textContent = initialCakeMessage;
   blow.hidden = false;
   seeCards.hidden = true;
-  document.querySelectorAll(".envelope").forEach(envelope => envelope.classList.remove("is-opened"));
+  envelopes.forEach(envelope => envelope.classList.remove("is-opened"));
+  secretEnvelope.hidden = true;
+  cardsMessage.textContent = initialCardsMessage;
   show("welcome");
 }
 
@@ -277,11 +290,10 @@ blow.addEventListener("click", () => {
 });
 seeCards.addEventListener("click", () => show("cards"));
 
-document.querySelectorAll(".envelope").forEach(envelope => {
+envelopes.forEach(envelope => {
   envelope.addEventListener("click", () => {
-    if (party.dataset.sequence || note.open) return;
+    if (envelope.hidden || party.dataset.sequence || activeEnvelope) return;
     const wish = wishes[envelope.dataset.card];
-    envelope.classList.add("is-opened");
     envelope.classList.add("is-lifting");
     activeEnvelope = envelope;
     note.className = "note-dialog " + wish.color;
@@ -294,7 +306,21 @@ document.querySelectorAll(".envelope").forEach(envelope => {
     });
   });
 });
-note.addEventListener("close", () => activeEnvelope?.focus({ preventScroll: true }));
+note.addEventListener("close", () => {
+  const closedEnvelope = activeEnvelope;
+  activeEnvelope = undefined;
+  if (!closedEnvelope) return;
+
+  closedEnvelope.classList.add("is-opened");
+  if (secretEnvelope.hidden && standardEnvelopes.every(envelope => envelope.classList.contains("is-opened"))) {
+    secretEnvelope.hidden = false;
+    cardsMessage.textContent = "One last envelope, just for you, Sakshi.";
+    secretEnvelope.focus({ preventScroll: true });
+    scatter(secretEnvelope, "spark", { delay: 180 });
+  } else {
+    closedEnvelope.focus({ preventScroll: true });
+  }
+});
 
 byId("finish").addEventListener("click", finish);
 byId("celebrate").addEventListener("click", () => {

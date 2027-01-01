@@ -35,7 +35,7 @@
           </section>
 
           <section id="cards" class="scene" tabindex="-1" aria-label="Birthday cards" hidden>
-            <p>Sakshi, three little wishes are waiting. Pick one to open.</p>
+            <p id="cards-message" aria-live="polite">Sakshi, three little wishes are waiting. Pick one to open.</p>
           </section>
 
           <section id="finale" class="scene" tabindex="-1" aria-label="Birthday finale" hidden>
@@ -154,6 +154,9 @@
             <button type="button" class="envelope pink" data-card="joy"><span class="paper-peek"></span><span class="envelope-fold"></span><span class="seal" aria-hidden="true">&hearts;</span><span class="envelope-label">A little joy</span></button>
             <button type="button" class="envelope lilac" data-card="wish"><span class="paper-peek"></span><span class="envelope-fold"></span><span class="seal" aria-hidden="true">&#10022;</span><span class="envelope-label">A big wish</span></button>
             <button type="button" class="envelope peach" data-card="hug"><span class="paper-peek"></span><span class="envelope-fold"></span><span class="seal" aria-hidden="true">&hearts;</span><span class="envelope-label">A bear hug</span></button>
+            <button type="button" class="envelope golden secret-envelope" id="secret-envelope" data-card="secret" aria-label="Open the secret note for Sakshi" hidden>
+              <span class="paper-peek"></span><span class="envelope-fold"></span><span class="seal" aria-hidden="true">&#10022;</span><span class="envelope-label">For Sakshi</span>
+            </button>
           </div>
         </div>
         <div class="card-actions">
