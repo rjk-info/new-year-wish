@@ -27,6 +27,12 @@ audio.gift.volume = 0.38;
 audio.pop.volume = 0.25;
 audio.birthday.volume = 0.6;
 
+// Music-box rendering of The Everyday Song Book, no. 16 (1922).
+// https://commons.wikimedia.org/wiki/File:The_Everyday_Song_Book_-_1922_-_Good_Morning.png
+const backgroundMusic = new Audio("audio/happy-birthday.wav");
+backgroundMusic.loop = true;
+backgroundMusic.volume = 0.42;
+
 const wishes = {
   joy: {
     color: "pink",
@@ -67,6 +73,12 @@ function playSound(clip) {
 
 function stopSound() {
   Object.values(audio).forEach(clip => clip.pause());
+}
+
+function startBackgroundMusic() {
+  if (soundOn && backgroundMusic.paused) {
+    backgroundMusic.play().catch(() => {});
+  }
 }
 
 function drawParticles(time) {
@@ -297,6 +309,15 @@ function updateSoundButton() {
 soundButton.addEventListener("click", () => {
   soundOn = !soundOn;
   updateSoundButton();
-  if (soundOn && scene === "finale") playSound(audio.birthday);
-  else if (!soundOn) stopSound();
+  if (soundOn) {
+    startBackgroundMusic();
+    if (scene === "finale") playSound(audio.birthday);
+  } else {
+    backgroundMusic.pause();
+    stopSound();
+  }
 });
+
+// If autoplay is blocked, the first tap can start the same player.
+document.addEventListener("click", startBackgroundMusic);
+startBackgroundMusic();
