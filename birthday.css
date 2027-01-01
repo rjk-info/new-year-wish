@@ -374,13 +374,13 @@ h1:focus, h2:focus { outline: none; }
 }
 .teddy svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 12px 14px #8d4c4833); }
 .teddy .standing-legs, .teddy .teddy-sleeves, .teddy .teddy-point, .teddy .sleep-marks,
-.teddy .soft-eyes, .teddy .teddy-heart, .teddy .heart-paws, .teddy .teddy-gift-glow { display: none; }
-.teddy .teddy-gift, .teddy .offer-paws { opacity: 0; transition: opacity .3s; }
+.teddy .soft-eyes, .teddy .teddy-heart, .teddy .heart-paws, .teddy .teddy-gift-glow,
+.teddy .teddy-gift, .teddy .offer-paws { display: none; }
 .teddy .wave { transform-origin: 384px 364px; animation: wave 3s ease-in-out infinite; }
 .teddy .eyes { transform-origin: 0 211px; animation: blink 5s ease-in-out infinite; }
 .teddy .head { transform-origin: 265px 302px; }
-[data-scene="gift"] .teddy .teddy-gift, [data-scene="gift"] .teddy .offer-paws { opacity: 1; }
-[data-scene="gift"] .teddy .wave, [data-scene="gift"] .teddy .resting-arm { opacity: 0; }
+[data-scene="gift"] .teddy :is(.teddy-gift, .offer-paws) { display: block; }
+:is([data-scene="gift"], [data-scene="finale"]) .teddy :is(.wave, .resting-arm) { display: none; }
 [data-scene="gift"] .teddy .teddy-gift-lid { transform-box: fill-box; transform-origin: center; animation: bow 1.7s ease-in-out infinite; }
 .teddy.is-dancing svg, [data-scene="finale"] .teddy svg {
   transform-origin: 50% 76%;
@@ -433,7 +433,6 @@ h1:focus, h2:focus { outline: none; }
 [data-scene="finale"] .illustration-border, [data-scene="finale"] .illustration-border::after { border-color: #f9d99f7f; }
 [data-scene="finale"] .stage-light { background: radial-gradient(ellipse, #ffd49e68, #ffd49e20 38%, transparent 70%); }
 [data-scene="finale"] .teddy .teddy-heart, [data-scene="finale"] .teddy .heart-paws { display: block; }
-[data-scene="finale"] .teddy .resting-arm { display: none; }
 [data-scene="finale"] .teddy .teddy-heart { transform-origin: 266px 352px; animation: heart-beat 1.24s ease-in-out infinite; }
 [data-scene="finale"] .teddy-display { animation: finale-arrival .8s cubic-bezier(.23,.73,.27,1.2) both; }
 
