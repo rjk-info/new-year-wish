@@ -63,7 +63,7 @@ const wishes = {
     color: "golden",
     symbol: "✦",
     title: "One last note",
-    message: "Sakshi, I made this little card to give you one more reason to smile today. I hope the year ahead brings you more moments that make you think, ‘I wish I could save this one.’",
+    message: "Riddhi, I made this little card to give you one more reason to smile today. I hope the year ahead brings you more moments that make you think, ‘I wish I could save this one.’",
   },
 };
 
@@ -191,7 +191,7 @@ function dance() {
   if (party.dataset.sequence) return;
   clearTimeout(danceTimer);
   teddy.classList.add("is-dancing");
-  byId("teddy-caption").textContent = "Happy Birthday, Sakshi! ♥";
+  byId("teddy-caption").textContent = "Happy Birthday, Riddhi! ♥";
   scatter(teddy, "heart", { y: .43 });
   danceTimer = setTimeout(() => {
     teddy.classList.remove("is-dancing");
@@ -281,7 +281,7 @@ teddy.addEventListener("click", dance);
 blow.addEventListener("click", () => {
   byId("cake-display").classList.add("candles-out");
   byId("cake-display").setAttribute("aria-label", "Pink birthday cake with the candles blown out");
-  cakeMessage.textContent = "Wish made, Sakshi! Your birthday notes are waiting.";
+  cakeMessage.textContent = "Wish made, Riddhi! Your birthday notes are waiting.";
   blow.hidden = true;
   seeCards.hidden = false;
   seeCards.focus({ preventScroll: true });
@@ -314,7 +314,7 @@ note.addEventListener("close", () => {
   closedEnvelope.classList.add("is-opened");
   if (secretEnvelope.hidden && standardEnvelopes.every(envelope => envelope.classList.contains("is-opened"))) {
     secretEnvelope.hidden = false;
-    cardsMessage.textContent = "One last envelope, just for you, Sakshi.";
+    cardsMessage.textContent = "One last envelope, just for you, Riddhi.";
     secretEnvelope.focus({ preventScroll: true });
     scatter(secretEnvelope, "spark", { delay: 180 });
   } else {
