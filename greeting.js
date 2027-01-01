@@ -1,482 +1,301 @@
-const $=s=>document.querySelector(s),art=$('article'),ctx=$('canvas').getContext('2d'),canvas=ctx.canvas,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let page=0,choice='',timer,hide;
-const names=['Greeting','Present','Letter','Stars','Fireworks'],icon='<svg viewBox="0 0 24 24"><path d="M2 9h20v4H2zM4 13v9h16v-9M12 9v13M12 9C-4 9 9-7 12 9C28 9 15-7 12 9"/></svg>';
-const midnight=Date.parse('2027-01-01T00:00:00+05:30');
-// Set this to false when the surprise is ready for its midnight release.
-const previewMode = false;
-const advanceDelay = 10000;
-let pending, delay;
+﻿"use strict";
 
-function scheduleAdvance(action) {
-    clearTimeout(pending);
-    function advance() {
-        if (document.hidden) {
-            pending = setTimeout(advance, 500);
-            return;
-        }
-        action();
-    }
-    pending = setTimeout(advance, advanceDelay);
-}
-function locked() {
-    return !previewMode && Date.now() < midnight;
-}
-function shower(){if(reduce)return;for(let n=0;n<48;n++){let bit=document.createElement('i');bit.className='conf';bit.style.cssText='left:'+Math.random()*92+'%;background:'+['#ffbc61','#ff7194','#fff4ac','#8ee9ff'][n%4]+';animation-delay:'+Math.random()+'s';$('main').append(bit);setTimeout(()=>bit.remove(),4300)}}
-function show(i){if(i&&locked())return;resetTeddy();clearTimeout(pending);clearTimeout(delay);page=i;$('main').dataset.step=i;
-$('main').classList.remove('is-unwrapping');
-bearGiftAction = undefined;
-$('#teddy-tip').textContent = [
-    'Drag Teddy anywhere', 'Tap the gift Teddy is holding', 'A hug from Teddy',
-    'Tap Teddy for help', 'Dance with Teddy',
-][i];
-document.querySelectorAll('.meteor').forEach(x=>x.remove());clearInterval(timer);$('#bubble').hidden=true;art.innerHTML='';art.getAnimations().forEach(a=>a.cancel());if(!reduce)art.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:440});
-function el(tag,t,c='',fn){let e=document.createElement(tag);e.textContent=t;e.className=c;if(fn)e.onclick=fn;art.append(e);return e}
-let next=t=>el('button',t,'cta',()=>show(i+1));
-if (i === 0) {
-    el('div', 'Warm wishes', 'tag');
-    const heading = el('h1', 'Happy New Year comes in…', 'countdown-title');
-    el('div', '2027', 'year');
-    const countdown = el('div', '', 'timer');
-    countdown.setAttribute('role', 'timer');
-    countdown.setAttribute('aria-label', 'Time until New Year 2027');
-    countdown.innerHTML = ['Days', 'Hours', 'Minutes', 'Seconds']
-        .map(unit => '<div><b></b>' + unit + '</div>').join('');
-    const digits = [...countdown.querySelectorAll('b')];
-    const open = next('Open Your Surprise');
-    const lockIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>';
-    const openLabel = open.textContent;
-    open.disabled = locked();
-    open.innerHTML = (open.disabled ? lockIcon : icon) + openLabel;
-    const hint = el('small', '', 'hint');
-    hint.id = 'surprise-timing';
-    open.setAttribute('aria-describedby', hint.id);
-    let ready = false;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const byId = id => document.getElementById(id);
+const party = byId("party");
+const card = party.querySelector(".party-card");
+const sceneNames = ["welcome", "gift", "cake", "cards", "finale"];
+const actionGroups = document.querySelectorAll("[data-actions]");
+const progress = [...document.querySelectorAll(".progress li")];
+const teddy = byId("teddy");
+const note = byId("note");
+const soundButton = byId("sound");
+const start = byId("start");
+const coverEnvelope = byId("cover-envelope");
+const pictureGift = byId("picture-gift");
+const unwrapButton = byId("unwrap");
+const stage = byId("illustration");
+const blow = byId("blow");
+const seeCards = byId("see-cards");
 
-    function tick() {
-        const secondsLeft = Math.max(0, Math.ceil((midnight - Date.now()) / 1000));
-        if (secondsLeft === 0) {
-            if (ready) return;
-            ready = true;
-            heading.textContent = 'Happy New Year!';
-            heading.classList.remove('countdown-title');
-            countdown.hidden = true;
-            open.disabled = false;
-            open.innerHTML = icon + openLabel;
-            $('footer').querySelectorAll('button').forEach(button => {
-                button.disabled = false;
-            });
-            burst();
-            hint.textContent = ('Click to open now, or wait ' + advanceDelay / 1000 + ' seconds.');
-            scheduleAdvance(() => show(1));
-            return;
-        }
-
-        if (ready) clearTimeout(pending);
-        ready = false;
-        heading.textContent = 'Happy New Year comes in…';
-        heading.classList.add('countdown-title');
-        countdown.hidden = false;
-        if (open.disabled !== locked()) {
-            open.disabled = locked();
-            open.innerHTML = (open.disabled ? lockIcon : icon) + openLabel;
-        }
-        hint.textContent = open.disabled ? 'Your surprise opens at midnight.' : '';
-        const values = [
-            Math.floor(secondsLeft / 86400),
-            Math.floor(secondsLeft / 3600) % 24,
-            Math.floor(secondsLeft / 60) % 60,
-            secondsLeft % 60,
-        ];
-        digits.forEach((digit, index) => {
-            const value = String(values[index]).padStart(2, '0');
-            if (digit.textContent === value) return;
-            digit.textContent = value;
-            if (!reduce) {
-                digit.getAnimations().forEach(animation => animation.cancel());
-                digit.animate(
-                    [{ transform: 'translateY(-0.2em)', opacity: 0.55 }, { transform: 'none', opacity: 1 }],
-                    { duration: 240, easing: 'ease-out' }
-                );
-            }
-        });
-    }
-
-    tick();
-    timer = setInterval(tick, 250);
-}
-if (i === 1) {
-    el('div', 'Special delivery', 'tag');
-    el('h2', 'A little something for you');
-    el('p', 'Teddy brought you a gift.');
-    function unwrapGift() {
-        if (open.disabled) return;
-        clearTimeout(pending);
-        open.disabled = true;
-        bearGiftAction = undefined;
-        $('main').classList.add('is-unwrapping');
-        playEffect(effects.gift);
-        shower();
-        burst();
-        delay = setTimeout(() => show(2), reduce ? 0 : 660);
-    }
-    const open = el('button', 'Unwrap my gift', 'cta', unwrapGift);
-    bearGiftAction = unwrapGift;
-    scheduleAdvance(unwrapGift);
-}
-if (i === 2) {
-    const card = el('div', '', 'paper');
-    card.append(
-        el('div', 'A New Year wish', 'tag'),
-        el('h2', 'Just for you'),
-        el('p', "Happy New Year! May 2027 bring good health to your family, more evenings with your favourite people, and the courage to begin that one thing you've been dreaming about. I'm cheering for you, all year long."),
-        el('div', 'Warm wishes', 'sign')
-    );
-    next('Make a wish');
-    scheduleAdvance(() => show(3));
-}
-if (i === 3) {
-    for (let k = 0; k < 3; k++) {
-        const meteor = el('i', '', 'meteor');
-        meteor.style.animationDelay = k + 's';
-        meteor.style.top = 5 + k * 9 + '%';
-        $('main').append(meteor);
-    }
-    el('h2', 'Pick a star');
-    const row = el('div', '', 'star-row');
-    const wishes = [
-        'May you find the courage to start something you love.',
-        'May the people you miss be a little closer this year.',
-        'May an ordinary day turn into your favourite memory.',
-    ];
-    const buttons = wishes.map((wish, index) => {
-        const button = el('button', '✦', 'star', () => {
-            clearTimeout(pending);
-            choice = wish;
-            button.classList.add('chosen');
-            buttons.forEach(star => star.disabled = true);
-            burst();
-            delay = setTimeout(() => show(4), reduce ? 0 : 540);
-        });
-        button.setAttribute('aria-label', 'Star ' + (index + 1));
-        button.style.setProperty('--star-delay', index * .4 + 's');
-        const number = document.createElement('span');
-        number.textContent = index + 1;
-        number.setAttribute('aria-hidden', 'true');
-        button.append(number);
-        row.append(button);
-        return button;
-    });
-    el('p', 'Choose any one of the three stars.', 'star-tip');
-    scheduleAdvance(() => {
-        choice = '';
-        show(4);
-    });
-}
-if (i === 4) {
-    shower();
-    el('div', 'Warm wishes', 'tag');
-    el('h2', 'Happy New Year!');
-    el('p', choice || 'May your brightest wish come true.');
-    el('button', 'More fireworks', 'cta', () => { shower(); burst(); });
-    el('div', '').style.height = '20px';
-    el('button', 'Replay', 'glass', () => { choice = ''; show(0); });
-    burst();
-}
-$('footer').innerHTML='';names.forEach((n,k)=>{let b=document.createElement('button');b.setAttribute('aria-label',n);b.innerHTML='<i class="'+(i===k?'on':'')+'"></i>';b.disabled=k>0&&locked();b.onclick=()=>show(k);$('footer').append(b)})}
-let bearGiftAction;
-const bear = $('.bear');
-const reaction = $('.bear-reaction');
-const restingArm = $('.resting-arm');
-const bearSlot = $('.bear-slot');
-const bearStage = bear.closest('main');
-let grab;
-let restTimer;
-let returnMotion;
-let ignorePointerClick = false;
-
-function setTeddyOffset(x = 0, y = 0) {
-    bear.style.setProperty('--travel-x', x + 'px');
-    bear.style.setProperty('--travel-y', y + 'px');
-}
-
-function teddyOffset() {
-    const bounds = bear.getBoundingClientRect();
-    const slot = bearSlot.getBoundingClientRect();
-    return { x: bounds.left - slot.left, y: bounds.top - slot.top };
-}
-
-function setTeddyLook(x = 0, y = 0) {
-    bear.style.setProperty('--teddy-x', x * 27 + 'px');
-    bear.style.setProperty('--teddy-y', y * 12 + 'px');
-    bear.style.setProperty('--teddy-tilt', x * 10 + 'deg');
-    bear.style.setProperty('--look-x', x * 16 + 'px');
-    bear.style.setProperty('--look-y', y * 10 + 'px');
-}
-
-function resetTeddy() {
-    clearTimeout(restTimer);
-    returnMotion?.cancel();
-    returnMotion = undefined;
-    const pointerId = grab?.id;
-    grab = undefined;
-    if (pointerId !== undefined && bear.hasPointerCapture(pointerId)) {
-        bear.releasePointerCapture(pointerId);
-    }
-    bear.classList.remove('is-dragging');
-    delete bear.dataset.pose;
-    setTeddyOffset();
-    setTeddyLook();
-}
-
-function returnTeddy() {
-    const { x, y } = teddyOffset();
-    $('#bubble').hidden = true;
-    if (reduce || Math.hypot(x, y) < 3) {
-        resetTeddy();
-        return;
-    }
-    bear.dataset.pose = 'return';
-    setTeddyOffset();
-    const duration = Math.min(850, 520 + Math.abs(y) * .55);
-    const motion = bear.animate([
-        { transform: 'translate(' + x + 'px, ' + y + 'px)', easing: 'cubic-bezier(.44,0,.86,.58)' },
-        { transform: 'translate(0, 0)', offset: .78, easing: 'ease-out' },
-        { transform: 'translateY(-8px)', offset: .9, easing: 'ease-in' },
-        { transform: 'translate(0, 0)' },
-    ], { duration });
-    returnMotion = motion;
-    motion.onfinish = () => {
-        if (returnMotion === motion) resetTeddy();
-    };
-}
-
-function teddyDrop(x, y) {
-    const year = page === 0 ? $('.year') : null;
-    const yearBounds = year?.getBoundingClientRect();
-    // The year spans its column, so use the visible numeral area near its center.
-    const yearHalfWidth = yearBounds ? Math.min(yearBounds.width / 2, parseFloat(getComputedStyle(year).fontSize) * 1.12) : 0;
-    const nearYear = yearBounds && y >= yearBounds.top && y <= yearBounds.bottom &&
-        Math.abs(x - (yearBounds.left + yearBounds.width / 2)) <= yearHalfWidth;
-    const top = y < innerHeight * .26;
-    const side = x < innerWidth * .25 || x > innerWidth * .75;
-
-    if (nearYear) {
-        bear.dataset.pose = 'welcome';
-        const bubble = $('#bubble');
-        bubble.textContent = 'Welcome, 2027!';
-        bubble.hidden = false;
-    } else {
-        bear.dataset.pose = top && !side ? 'sleep' : 'sit';
-    }
-    restTimer = setTimeout(returnTeddy, nearYear || top || side ? 2500 : 1250);
-}
-
-bear.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || grab) return;
-    ignorePointerClick = false;
-    clearTimeout(restTimer);
-    const bounds = bear.getBoundingClientRect();
-    const offset = teddyOffset();
-    returnMotion?.cancel();
-    returnMotion = undefined;
-    setTeddyOffset(offset.x, offset.y);
-    grab = {
-        id: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        holdX: event.clientX - bounds.left,
-        holdY: event.clientY - bounds.top,
-        moved: false,
-    };
-    bear.setPointerCapture(event.pointerId);
-});
-
-bear.addEventListener('pointermove', event => {
-    if (grab) {
-        if (grab.id !== event.pointerId) return;
-        const distance = Math.hypot(event.clientX - grab.startX, event.clientY - grab.startY);
-        if (!grab.moved && distance < 8) return;
-        if (!grab.moved) {
-            grab.moved = true;
-            bear.classList.add('is-dragging');
-            bear.dataset.pose = 'carry';
-            setTeddyLook();
-            reaction.getAnimations().forEach(animation => animation.cancel());
-            restingArm.getAnimations().forEach(animation => animation.cancel());
-            $('#bubble').hidden = true;
-        }
-        const slot = bearSlot.getBoundingClientRect();
-        const stage = bearStage.getBoundingClientRect();
-        const left = Math.max(0, stage.left) + 8;
-        const top = Math.max(0, stage.top) + 8;
-        const right = Math.max(left, Math.min(innerWidth, stage.right) - slot.width - 8);
-        const bottom = Math.max(top, Math.min(innerHeight, stage.bottom) - slot.height - 8);
-        const x = Math.max(left, Math.min(right, event.clientX - grab.holdX));
-        const y = Math.max(top, Math.min(bottom, event.clientY - grab.holdY));
-        setTeddyOffset(x - slot.left, y - slot.top);
-        return;
-    }
-
-    if (reduce || bear.dataset.pose || event.pointerType !== 'mouse') return;
-    const bounds = bear.getBoundingClientRect();
-    setTeddyLook((event.clientX - bounds.left) / bounds.width - .5,
-        (event.clientY - bounds.top) / bounds.height - .5);
-});
-
-bear.addEventListener('pointerleave', () => {
-    if (!grab) setTeddyLook();
-});
-
-function releaseTeddy(event) {
-    if (grab?.id !== event.pointerId) return;
-    const moved = grab.moved;
-    ignorePointerClick = moved;
-    grab = undefined;
-    bear.classList.remove('is-dragging');
-    if (moved && event.type === 'pointerup') {
-        teddyDrop(event.clientX, event.clientY);
-    } else if (bear.dataset.pose) {
-        restTimer = setTimeout(returnTeddy, moved ? 0 : 1000);
-    }
-}
-bear.addEventListener('pointerup', releaseTeddy);
-bear.addEventListener('pointercancel', releaseTeddy);
-bear.addEventListener('lostpointercapture', releaseTeddy);
-window.addEventListener('resize', () => {
-    if (bear.dataset.pose || grab) resetTeddy();
-});
-
-bear.addEventListener('click', event => {
-    if (ignorePointerClick && event.detail !== 0) {
-        ignorePointerClick = false;
-        return;
-    }
-    if (bearGiftAction) {
-        bearGiftAction();
-        return;
-    }
-    clearTimeout(hide);
-    const bubble = $('#bubble');
-    const greetings = [
-        Date.now() < midnight ? 'See you at midnight!' : 'Happy New Year!',
-        'This one is for you!',
-        "I missed you. I\u2019m glad you\u2019re here. \u2665",
-        'Pick any star to make a wish!',
-        'Come dance with me!',
-    ];
-    bubble.textContent = greetings[page];
-    bubble.hidden = false;
-    if (!reduce) {
-        reaction.getAnimations().forEach(animation => animation.cancel());
-        restingArm.getAnimations().forEach(animation => animation.cancel());
-        reaction.animate([
-            { transform: 'none' },
-            { transform: 'translateY(-7px) scale(1.045, .96)', offset: .15 },
-            { transform: 'translateY(-29px) rotate(-7deg) scale(.98, 1.03)', offset: .42 },
-            { transform: 'translateY(-12px) rotate(5deg)', offset: .68 },
-            { transform: 'none' },
-        ], { duration: 720, easing: 'ease-in-out' });
-        restingArm.animate([
-            { transform: 'rotate(0deg)' },
-            { transform: 'rotate(36deg)', offset: .35 },
-            { transform: 'rotate(21deg)', offset: .53 },
-            { transform: 'rotate(36deg)', offset: .68 },
-            { transform: 'rotate(0deg)' },
-        ], { duration: 720, easing: 'ease-in-out' });
-        bubble.getAnimations().forEach(animation => animation.cancel());
-        bubble.animate(
-            [{ transform: 'scale(0.8) translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-            { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1.35)' }
-        );
-    }
-    hide = setTimeout(() => bubble.hidden = true, 3500);
-    burst();
-});
-let w,h,flakes=[],parts=[],last=0;function size(){w=canvas.width=canvas.clientWidth;h=canvas.height=canvas.clientHeight;flakes=Array.from({length:Math.floor(w*h/2400)},()=>[Math.random()*w,Math.random()*h,Math.random()*1.8+.4])}
-function fire(x,y){let color=['#ffda84','#ffa2ad','#b8e9ff'][Math.floor(Math.random()*3)];for(let i=0;i<66;i++){let a=i*2.4,v=(1+Math.random()*3)*Math.min(1,w/700);parts.push([x,y,Math.cos(a)*v,Math.sin(a)*v,1,color])}}
-function burst() {
-    const scene = page;
-    if (reduce) {
-        if (scene === 4) playFirework(true);
-        return;
-    }
-    for (let i = 0; i < 5; i++) {
-        setTimeout(() => {
-            if (page !== scene) return;
-            fire(w * (.08 + Math.random() * .84), h * (.1 + Math.random() * .46));
-            if (scene === 4 && i === 0) playFirework(true);
-        }, i * 230);
-    }
-}
-function draw(t){ctx.clearRect(0,0,w,h);for(let f of flakes){let [x,y,r]=f;ctx.fillStyle='#fff5db';ctx.globalAlpha=.6+.36*Math.sin(t/710+x);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();if(r>2){ctx.fillRect(x-6,y-.6,12,1.2);ctx.fillRect(x-.6,y-6,1.2,12)}else if(r>1.4)f[1]=(y+.24)%h}
-if(t-last>(page===4?1650:2250)){fire(w*(Math.random()<.5?.1:.9),h*(.18+Math.random()*.24));if(page===4)playFirework();last=t}
-for(let p of parts){let [x,y,v,u,l,c]=p;ctx.globalAlpha=l;ctx.strokeStyle=c;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-v*4,y-u*4);ctx.stroke();p[0]+=v;p[1]+=u;p[2]*=.98;p[3]=u*.98+.017;p[4]-=.011}parts=parts.filter(p=>p[4]>0);if(!reduce)requestAnimationFrame(draw)}
-const soundToggle = $('.sound-toggle');
-const effects = {
-    welcome: new Audio('audio/welcome.wav'),
-    click: new Audio('audio/click.wav'),
-    gift: new Audio('audio/gift-open.wav'),
-    firework: new Audio('audio/firework.wav'),
+const audio = {
+  gift: new Audio("audio/gift-open.wav"),
+  pop: new Audio("audio/firework.wav"),
+  birthday: new Audio("audio/welcome.wav"),
 };
-Object.values(effects).forEach(effect => { effect.preload = 'auto'; });
-let effectsEnabled = true;
-let soundActivated = false;
-let welcomePlayed = false;
-let lastFirework = -Infinity;
+audio.gift.volume = 0.38;
+audio.pop.volume = 0.25;
+audio.birthday.volume = 0.6;
 
-function playEffect(effect) {
-    if (!effectsEnabled || !soundActivated) return;
-    effect.currentTime = 0;
-    effect.play().catch(() => {});
+const wishes = {
+  joy: {
+    color: "pink",
+    symbol: "♥",
+    title: "A little joy",
+    message: "May today bring the kind of laughter that makes your cheeks hurt, and cake so good you go back for seconds.",
+  },
+  wish: {
+    color: "lilac",
+    symbol: "✦",
+    title: "A big wish",
+    message: "May you get a little closer to the thing you’ve been hoping for, and find plenty of reasons to celebrate along the way.",
+  },
+  hug: {
+    color: "peach",
+    symbol: "♥",
+    title: "A bear hug",
+    message: "Here’s a big, soft Teddy hug for today, and an extra one to save for whenever you need it.",
+  },
+};
+
+let scene = "welcome";
+let soundOn = false;
+let danceTimer;
+let activeEnvelope;
+
+const confetti = byId("confetti");
+const context = confetti.getContext("2d");
+const paperColors = ["#e05e88", "#ffabbd", "#ffd179", "#b385d5", "#fff3cf", "#a83e6c"];
+let particles = [];
+let frame = 0;
+
+function playSound(clip) {
+  if (!soundOn) return;
+  clip.currentTime = 0;
+  clip.play().catch(() => {});
 }
 
-function playFirework(force = false) {
-    const now = performance.now();
-    if (!effectsEnabled || !soundActivated || (!force && now - lastFirework < 1400)) return;
-    lastFirework = now;
-    playEffect(effects.firework);
+function stopSound() {
+  Object.values(audio).forEach(clip => clip.pause());
 }
+
+function drawParticles(time) {
+  const width = confetti.clientWidth;
+  const height = confetti.clientHeight;
+  const scale = Math.min(window.devicePixelRatio || 1, width <= 480 ? 1.5 : 2);
+  const pixelWidth = Math.round(width * scale);
+  const pixelHeight = Math.round(height * scale);
+  if (confetti.width !== pixelWidth || confetti.height !== pixelHeight) {
+    confetti.width = pixelWidth;
+    confetti.height = pixelHeight;
+  }
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+  context.clearRect(0, 0, width, height);
+  particles = particles.filter(piece => time < piece.start + piece.life && !reduceMotion.matches);
+
+  for (const piece of particles) {
+    const age = (time - piece.start) / 1000;
+    if (age < 0) continue;
+    const fraction = age * 1000 / piece.life;
+    const drift = (1 - Math.exp(-age * 1.8)) / 1.8;
+    const x = piece.x + piece.vx * drift + Math.sin(age * 5 + piece.angle) * age * 7;
+    const y = piece.y + piece.vy * drift + piece.gravity * age * age;
+
+    context.save();
+    context.translate(x, y);
+    context.rotate(piece.angle + age * piece.spin);
+    context.globalAlpha = Math.min(1, (1 - fraction) * 3);
+    context.fillStyle = piece.color;
+    const size = piece.size;
+
+    if (piece.shape === "heart") {
+      context.beginPath();
+      context.moveTo(0, size * .57);
+      context.bezierCurveTo(-size * 1.45, -size * .4, -size * .56, -size * 1.22, 0, -size * .54);
+      context.bezierCurveTo(size * .56, -size * 1.22, size * 1.45, -size * .4, 0, size * .57);
+      context.fill();
+    } else if (piece.shape === "spark") {
+      context.beginPath();
+      context.moveTo(0, -size);
+      context.quadraticCurveTo(size * .15, -size * .15, size, 0);
+      context.quadraticCurveTo(size * .15, size * .15, 0, size);
+      context.quadraticCurveTo(-size * .15, size * .15, -size, 0);
+      context.quadraticCurveTo(-size * .15, -size * .15, 0, -size);
+      context.fill();
+    } else {
+      context.fillRect(-size * .42, -size * .7, size * (.28 + Math.abs(Math.cos(age * 7)) * .6), size * 1.4);
+    }
+    context.restore();
+  }
+
+  frame = particles.length ? requestAnimationFrame(drawParticles) : 0;
+}
+
+function scatter(anchor, type = "paper", { x = .5, y = .5, delay = 0 } = {}) {
+  if (reduceMotion.matches || !context) return;
+  const area = anchor.getBoundingClientRect();
+  const originX = Math.min(confetti.clientWidth - 12, Math.max(12, area.left + area.width * x));
+  const originY = Math.min(confetti.clientHeight - 12, Math.max(12, area.top + area.height * y));
+  const startTime = performance.now() + delay;
+  const width = confetti.clientWidth;
+  const count = Math.round((type === "paper" ? 46 : 19) * (width <= 480 ? .78 : 1));
+  const spread = Math.min(1, width / 630);
+  for (let index = 0; index < count; index++) {
+    const angle = type === "spark" ? index / count * Math.PI * 2 : -Math.PI / 2 + (Math.random() - .5) * 2.7;
+    const speed = (90 + Math.random() * 460) * spread;
+    particles.push({
+      x: originX, y: originY,
+      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      gravity: type === "spark" ? 55 : 116,
+      angle: Math.random() * Math.PI,
+      spin: (Math.random() - .5) * 7,
+      size: 3 + Math.random() * 7,
+      shape: type === "heart" ? (index % 3 ? "heart" : "spark") : (type === "spark" || index % 5 === 0 ? "spark" : "paper"),
+      color: paperColors[index % paperColors.length],
+      start: startTime + Math.random() * 130,
+      life: (type === "spark" ? 680 : 1300) + Math.random() * 780,
+    });
+  }
+  if (!frame) frame = requestAnimationFrame(drawParticles);
+}
+
+function sequence(name, duration, complete) {
+  if (party.dataset.sequence) return;
+  if (reduceMotion.matches) {
+    complete();
+    return;
+  }
+  party.dataset.sequence = name;
+  window.setTimeout(() => {
+    delete party.dataset.sequence;
+    complete();
+  }, duration);
+}
+
+function dance() {
+  if (party.dataset.sequence) return;
+  clearTimeout(danceTimer);
+  teddy.classList.add("is-dancing");
+  byId("teddy-caption").textContent = "Happy Birthday! ♥";
+  scatter(teddy, "heart", { y: .43 });
+  danceTimer = setTimeout(() => {
+    teddy.classList.remove("is-dancing");
+    byId("teddy-caption").textContent = "Tap Teddy to dance";
+  }, 2950);
+}
+
+function show(next) {
+  clearTimeout(danceTimer);
+  teddy.classList.remove("is-dancing");
+  scene = next;
+  party.dataset.scene = next;
+  sceneNames.forEach((name, index) => {
+    byId(name).hidden = name !== next;
+    progress[index].classList.toggle("is-past", index < sceneNames.indexOf(next));
+    if (name === next) progress[index].setAttribute("aria-current", "step");
+    else progress[index].removeAttribute("aria-current");
+  });
+  for (const group of actionGroups) group.hidden = group.dataset.actions !== next;
+
+  coverEnvelope.hidden = next !== "welcome";
+  byId("teddy-display").hidden = next !== "gift" && next !== "finale";
+  pictureGift.hidden = next !== "gift";
+  byId("cake-display").hidden = next !== "cake";
+  byId("envelopes").hidden = next !== "cards";
+  byId("teddy-caption").textContent = "Tap Teddy to dance";
+  byId(next).querySelector("h1, h2").focus({ preventScroll: true });
+  if (card.getBoundingClientRect().top < 0) {
+    card.scrollIntoView({ block: "start", behavior: reduceMotion.matches ? "auto" : "smooth" });
+  }
+  if (next === "gift") {
+    teddy.classList.add("is-dancing");
+    danceTimer = setTimeout(() => teddy.classList.remove("is-dancing"), 2650);
+  }
+}
+
+function unwrap() {
+  if (scene !== "gift" || party.dataset.sequence) return;
+  playSound(audio.gift);
+  scatter(pictureGift, "paper", { y: .38, delay: 230 });
+  sequence("unwrap", 840, () => {
+    show("cake");
+    scatter(stage, "spark", { y: .44, delay: 230 });
+  });
+}
+
+function finaleBursts() {
+  scatter(stage, "paper", { y: .8 });
+  scatter(stage, "spark", { x: .19, y: .25, delay: 150 });
+  scatter(stage, "spark", { x: .81, y: .22, delay: 340 });
+  scatter(stage, "heart", { y: .51, delay: 460 });
+}
+
+function finish() {
+  show("finale");
+  playSound(audio.birthday);
+  finaleBursts();
+}
+
+function reset() {
+  stopSound();
+  particles = [];
+  byId("cake-display").classList.remove("candles-out");
+  byId("cake-display").setAttribute("aria-label", "Pink birthday cake with three lit candles");
+  byId("cake-message").textContent = "Close your eyes, think of something lovely, and blow out the candles.";
+  blow.hidden = false;
+  seeCards.hidden = true;
+  document.querySelectorAll(".envelope").forEach(envelope => envelope.classList.remove("is-opened"));
+  show("welcome");
+}
+
+function openCard() {
+  if (scene !== "welcome" || party.dataset.sequence) return;
+  scatter(coverEnvelope, "spark", { y: .58, delay: 160 });
+  sequence("open", 1050, () => show("gift"));
+}
+
+start.addEventListener("click", openCard);
+coverEnvelope.addEventListener("click", openCard);
+unwrapButton.addEventListener("click", unwrap);
+pictureGift.addEventListener("click", unwrap);
+teddy.addEventListener("click", dance);
+
+blow.addEventListener("click", () => {
+  byId("cake-display").classList.add("candles-out");
+  byId("cake-display").setAttribute("aria-label", "Pink birthday cake with the candles blown out");
+  byId("cake-message").textContent = "Wish made! Three little birthday notes are waiting for you.";
+  blow.hidden = true;
+  seeCards.hidden = false;
+  seeCards.focus({ preventScroll: true });
+  playSound(audio.pop);
+  scatter(byId("cake-display"), "spark", { y: .23 });
+});
+seeCards.addEventListener("click", () => show("cards"));
+
+document.querySelectorAll(".envelope").forEach(envelope => {
+  envelope.addEventListener("click", () => {
+    if (party.dataset.sequence || note.open) return;
+    const wish = wishes[envelope.dataset.card];
+    envelope.classList.add("is-opened");
+    envelope.classList.add("is-lifting");
+    activeEnvelope = envelope;
+    note.className = "note-dialog " + wish.color;
+    byId("note-symbol").textContent = wish.symbol;
+    byId("note-title").textContent = wish.title;
+    byId("note-message").textContent = wish.message;
+    sequence("note", 410, () => {
+      envelope.classList.remove("is-lifting");
+      note.showModal();
+    });
+  });
+});
+note.addEventListener("close", () => activeEnvelope?.focus({ preventScroll: true }));
+
+byId("finish").addEventListener("click", finish);
+byId("celebrate").addEventListener("click", () => {
+  playSound(audio.birthday);
+  finaleBursts();
+});
+byId("replay").addEventListener("click", reset);
 
 function updateSoundButton() {
-    const active = soundActivated && effectsEnabled;
-    soundToggle.setAttribute('aria-pressed', String(active));
-    soundToggle.textContent = !soundActivated ? 'Play sound' : active ? 'Sound on' : 'Sound off';
+  soundButton.setAttribute("aria-pressed", String(soundOn));
+  byId("sound-label").textContent = soundOn ? "Sound on" : "Sound off";
 }
 
-function activateSound() {
-    soundActivated = true;
-    updateSoundButton();
-    if (page !== 0 || welcomePlayed) return;
-    playWelcome();
-}
-
-soundToggle.addEventListener('click', () => {
-    if (soundActivated) effectsEnabled = !effectsEnabled;
-    if (effectsEnabled) {
-        activateSound();
-    } else {
-        Object.values(effects).forEach(effect => effect.pause());
-        updateSoundButton();
-    }
+soundButton.addEventListener("click", () => {
+  soundOn = !soundOn;
+  updateSoundButton();
+  if (soundOn && scene === "finale") playSound(audio.birthday);
+  else if (!soundOn) stopSound();
 });
-
-$('main').addEventListener('click', event => {
-    const button = event.target.closest('button');
-    if (!button || button === soundToggle || button.disabled) return;
-    if (button === bear && ignorePointerClick && event.detail !== 0) return;
-    if (effectsEnabled) activateSound();
-    playEffect(effects.click);
-}, { capture: true });
-
-size();show(0);draw(0);new ResizeObserver(()=>{size();if(reduce)draw(0)}).observe(canvas)
-
-// Browsers may require a tap before allowing the welcome effect.
-function playWelcome() {
-    effects.welcome.play().then(() => {
-        if (!effectsEnabled) return;
-        welcomePlayed = true;
-        soundActivated = true;
-        updateSoundButton();
-    }).catch(() => {});
-}
-playWelcome();
