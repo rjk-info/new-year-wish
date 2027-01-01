@@ -207,7 +207,7 @@ function show(next) {
   byId("cake-display").hidden = next !== "cake";
   byId("envelopes").hidden = next !== "cards";
   byId("teddy-caption").textContent = "Tap Teddy to dance";
-  byId(next).querySelector("h1, h2").focus({ preventScroll: true });
+  byId(next).focus({ preventScroll: true });
   if (card.getBoundingClientRect().top < 0) {
     card.scrollIntoView({ block: "start", behavior: reduceMotion.matches ? "auto" : "smooth" });
   }
